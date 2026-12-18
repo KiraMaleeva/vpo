@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Новости — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Новости автосервиса «Профи»: советы по ремонту, акции, обновления.{% endblock %}
+
+{% block content %}
+<h1>Новости</h1>
+
+{% for article in articles %}
+    <article class="news-item">
+        <h2>{{ article.title }}</h2>
+
+        <p>
+            <small>Опубликовано:
+                <time datetime="{{ article.published|date:'c' }}">
+                    {{ article.published|date:"d/m/Y" }}
+                </time>
+            </small>
+        </p>
+
+        {% if article.image %}
+            <figure>
+                <img src="{{ article.image.url }}" alt="{{ article.title }}" width="300">
+            </figure>
+        {% endif %}
+
+        <p>{{ article.summary }}</p>
+
+        <p>
+            <a href="{% url 'article-detail' article.pk %}">Читать далее →</a>
+        </p>
+    </article>
+    <hr>
+{% empty %}
+    <p>Новостей пока нет.</p>
+{% endfor %}
+{% endblock %}

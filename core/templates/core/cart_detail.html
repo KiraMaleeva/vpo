@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+{% block title %}Корзина{% endblock %}
+
+{% block content %}
+<h1>Корзина заказа</h1>
+
+{% if cart.items.all %}
+    <table>
+        <thead>
+            <tr>
+                <th>Услуга</th>
+                <th>Цена</th>
+                <th>Количество</th>
+                <th>Стоимость</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart.items.all %}
+            <tr>
+                <td>{{ item.service.name }}</td>
+                <td>{{ item.service.price }} руб.</td>
+                <td>
+                    <a href="{% url 'cart-update' item.id 'dec' %}">−</a>
+                    {{ item.quantity }}
+                    <a href="{% url 'cart-update' item.id 'inc' %}">+</a>
+                </td>
+                <td>{{ item.subtotal }} руб.</td>
+                <td>
+                    <a href="{% url 'cart-remove' item.id %}">Удалить из корзины</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3">Итого:</th>
+                <th colspan="2">{{ cart.total }} руб.</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p><a href="{% url 'checkout' %}">Оплатить</a></p>
+{% else %}
+    <p>Корзина пуста.</p>
+    <p><a href="{% url 'service-list' %}">Перейти к услугам →</a></p>
+{% endif %}
+{% endblock %}

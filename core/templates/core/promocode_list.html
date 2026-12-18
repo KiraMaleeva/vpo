@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Промокоды — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Действующие промокоды и купоны автосервиса «Профи», а также архив прошедших акций.{% endblock %}
+
+{% block content %}
+<h1>Промокоды и купоны</h1>
+
+<section aria-labelledby="active-title">
+    <h2 id="active-title">Действующие промокоды</h2>
+
+    {% if active_promocodes %}
+        {% for promo in active_promocodes %}
+            <article class="promo-item promo-active">
+                <h3>{{ promo.code }}</h3>
+                <p><strong>Скидка:</strong> {{ promo.discount }} %</p>
+                <p><small>Статус: <mark>действует</mark></small></p>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p>Действующих промокодов сейчас нет.</p>
+    {% endif %}
+</section>
+
+<hr>
+
+<section aria-labelledby="archive-title">
+    <h2 id="archive-title">Архив промокодов</h2>
+
+    {% if archived_promocodes %}
+        {% for promo in archived_promocodes %}
+            <article class="promo-item promo-archived">
+                <h3><s>{{ promo.code }}</s></h3>
+                <p><strong>Скидка была:</strong> {{ promo.discount }} %</p>
+                <p><small>Статус: <em>архив</em></small></p>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p>Архив пуст.</p>
+    {% endif %}
+</section>
+{% endblock %}

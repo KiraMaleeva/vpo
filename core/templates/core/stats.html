@@ -1,0 +1,105 @@
+{% extends 'core/base.html' %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h2>Статистика</h2>
+
+<h3>Тайм-зона</h3>
+<p>Текущее время UTC: {{ now_utc|date:"d/m/Y H:i:s" }}</p>
+<p>Местное время (Europe/Minsk): {{ now_local|date:"d/m/Y H:i:s" }}</p>
+
+<h4>Календарь (текстовый)</h4>
+<pre>{{ calendar }}</pre>
+
+<h3>Статистика заказов</h3>
+<p>Всего заказов: {{ total_orders }}</p>
+<p>Всего клиентов: {{ total_clients }}</p>
+<p>Средняя цена услуги: {{ avg_price|floatformat:2 }} руб.</p>
+<p>Медиана цены услуги: {{ median_price|floatformat:2 }} руб.</p>
+
+<h3>Популярные категории</h3>
+<ul>
+{% for type in popular_types %}
+    <li>{{ type.name }} — {{ type.service_count }} услуг</li>
+{% endfor %}
+</ul>
+
+{% if most_ordered_type %}
+<p><strong>Самый популярный тип услуг:</strong> {{ most_ordered_type.name }}</p>
+{% endif %}
+
+<h3>Статистика по клиентам</h3>
+{% if clients_stats %}
+<table border="1" cellpadding="5" style="border-collapse: collapse; width: 100%;">
+    <thead>
+        <tr style="background-color: #f0f0f0;">
+            <th>№</th>
+            <th>Клиент</th>
+            <th>Телефон</th>
+            <th>Тип авто</th>
+            <th>Итоговая сумма заказов (руб.)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for client in clients_stats %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ client.user.get_full_name|default:client.user.username }}</td>
+            <td>{{ client.phone }}</td>
+            <td>{{ client.car_type|default:"Не указан" }}</td>
+            <td>{{ client.total_spent|default:0|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Нет данных по клиентам с заказами.</p>
+{% endif %}
+
+<h3>Статистика по запчастям</h3>
+{% with total_parts=part_types|length %}
+<p>Всего типов запчастей: {{ part_types_stats.count }}</p>
+{% endwith %}
+
+<table border="1" cellpadding="5" style="border-collapse: collapse; width: 100%;">
+    <thead>
+        <tr style="background-color: #f0f0f0;">
+            <th>Тип запчасти</th>
+            <th>Количество позиций</th>
+            <th>Общее кол-во на складе</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ptype in part_types_stats %}
+        <tr>
+            <td>{{ ptype.name }}</td>
+            <td>{{ ptype.part_count }}</td>
+            <td>{{ ptype.total_quantity }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>API: Погода в Минске</h3>
+{% if weather %}
+<p>Температура: {{ weather.temp }}°C</p>
+<p>Описание: {{ weather.description }}</p>
+{% else %}
+<p>Не удалось загрузить данные о погоде</p>
+{% endif %}
+
+<h3>API: Курс валют (USD)</h3>
+{% if currency %}
+<p>1 USD = {{ currency.rates.BYN|floatformat:2 }} BYN</p>
+<p>1 USD = {{ currency.rates.EUR|floatformat:2 }} EUR</p>
+{% else %}
+<p>Не удалось загрузить курс валют</p>
+{% endif %}
+
+<h3>График: Популярные категории услуг</h3>
+{% if chart %}
+<img src="data:image/png;base64,{{ chart }}" alt="График популярных категорий" style="max-width: 100%; height: auto;">
+{% else %}
+<p>Недостаточно данных для построения графика.</p>
+{% endif %}
+
+{% endblock %}

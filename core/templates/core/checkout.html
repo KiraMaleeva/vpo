@@ -1,0 +1,119 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Оплата — Автосервис «Профи»{% endblock %}
+
+{% block content %}
+<h1>Оформление заказа</h1>
+
+<p>К оплате: <strong>{{ cart.total }} руб.</strong></p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <fieldset>
+        <legend>Контактные данные</legend>
+
+        <p>
+            <label for="name">Имя и фамилия:</label><br>
+            <input type="text" id="name" name="name" required minlength="2" maxlength="100">
+        </p>
+
+        <p>
+            <label for="phone">Телефон:</label><br>
+            <input type="tel" id="phone" name="phone"
+                   placeholder="+375 (29) 123-45-67"
+                   pattern="\+375 \(2[59]\) \d{3}-\d{2}-\d{2}"
+                   title="Формат: +375 (29) XXX-XX-XX"
+                   required>
+        </p>
+
+        <p>
+            <label for="email">Email:</label><br>
+            <input type="email" id="email" name="email" required>
+        </p>
+
+        <p>
+            <label for="address">Адрес (если нужен выезд мастера):</label><br>
+            <input type="text" id="address" name="address" list="popular-addresses">
+            <datalist id="popular-addresses">
+                <option value="г. Минск, ул. Автомобильная, 15">
+                <option value="г. Минск, пр-т Независимости, 100">
+                <option value="г. Минск, ул. Притыцкого, 62">
+                <option value="г. Минск, ул. Кальварийская, 17">
+            </datalist>
+        </p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Запись на сервис</legend>
+
+        <p>
+            <label for="visit-date">Желаемая дата визита:</label><br>
+            <input type="date" id="visit-date" name="visit_date"
+                   min="2026-01-01" max="2026-12-31" required>
+        </p>
+
+        <p>
+            <label for="persons">Сколько человек поедет (водитель + пассажиры):</label><br>
+            <input type="number" id="persons" name="persons"
+                   min="1" max="8" step="1" value="1">
+        </p>
+
+        <p>
+            <label for="contact-method">Удобный способ связи:</label><br>
+            <select id="contact-method" name="contact_method" required>
+                <optgroup label="Быстрая связь">
+                    <option value="phone">Звонок по телефону</option>
+                    <option value="sms">SMS</option>
+                </optgroup>
+                <optgroup label="Письменная связь">
+                    <option value="email">Email</option>
+                    <option value="telegram">Telegram</option>
+                </optgroup>
+            </select>
+        </p>
+    </fieldset>
+
+    <fieldset>
+        <legend>Оплата</legend>
+
+        <p>Способ оплаты:</p>
+        <p>
+            <label>
+                <input type="radio" name="payment" value="card" checked required>
+                Банковской картой
+            </label><br>
+            <label>
+                <input type="radio" name="payment" value="cash">
+                Наличными при получении
+            </label><br>
+            <label>
+                <input type="radio" name="payment" value="transfer">
+                Безналичный перевод
+            </label>
+        </p>
+
+        <p>
+            <label for="card">Номер карты (если оплата картой):</label><br>
+            <input type="text" id="card" name="card"
+                   placeholder="0000 0000 0000 0000"
+                   pattern="\d{4} \d{4} \d{4} \d{4}"
+                   title="16 цифр, по 4 через пробел">
+        </p>
+
+        <p>
+            <label>
+                <input type="checkbox" name="agree" value="yes" required>
+                Я согласен с <a href="{% url 'privacy-policy' %}">политикой конфиденциальности</a>
+            </label>
+        </p>
+    </fieldset>
+
+    <p>
+        <button type="submit">Оплатить</button>
+    </p>
+</form>
+
+<p><a href="{% url 'cart-detail' %}">← Вернуться в корзину</a></p>
+{% endblock %}

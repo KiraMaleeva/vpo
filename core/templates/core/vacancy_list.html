@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Вакансии — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Актуальные вакансии автосервиса «Профи» в Минске.{% endblock %}
+
+{% block content %}
+<h1>Вакансии</h1>
+
+{% if vacancies %}
+    {% for vacancy in vacancies %}
+        <article class="vacancy-item">
+            <h2>{{ vacancy.title }}</h2>
+            <p>{{ vacancy.description|linebreaks }}</p>
+        </article>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>Актуальных вакансий пока нет.</p>
+{% endif %}
+{% endblock %}

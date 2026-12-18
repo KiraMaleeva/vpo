@@ -1,0 +1,10 @@
+﻿# Исключаем автогенерируемые миграции из проверки (на верхнем уровне)
+extend-exclude = ["*/migrations/*"]
+
+[lint]
+# Игнорируем правила, которые конфликтуют с Django
+ignore = [
+    "RUF012", # Mutable class attributes (модели, формы, админка)
+    "BLE001", # Blind exception (перехват ошибок API)
+    "SIM211", # Стилистика в settings.py
+]

@@ -1,0 +1,64 @@
+{% extends 'core/base.html' %}
+{% block title %}Запчасти{% endblock %}
+{% block content %}
+<h2>Запчасти</h2>
+
+<!-- Фильтры и сортировка -->
+<form method="get">
+    <input type="text" name="q" placeholder="Поиск..." value="{{ request.GET.q }}">
+    
+    <select name="type">
+        <option value="">Все типы</option>
+        {% for pt in part_types %}
+        <option value="{{ pt.id }}" {% if request.GET.type == pt.id|stringformat:"s" %}selected{% endif %}>
+            {{ pt.name }}
+        </option>
+        {% endfor %}
+    </select>
+    
+    <select name="sort">
+        <option value="name">По названию</option>
+        <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Дешевле</option>
+        <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Дороже</option>
+        <option value="quantity" {% if request.GET.sort == 'quantity' %}selected{% endif %}>По количеству ↑</option>
+        <option value="-quantity" {% if request.GET.sort == '-quantity' %}selected{% endif %}>По количеству ↓</option>
+    </select>
+    
+    <button type="submit">Найти</button>
+    <a href="{% url 'part-list' %}">Сбросить</a>
+</form>
+
+<p><a href="{% url 'part-add' %}">➕ Добавить запчасть</a></p>
+
+<hr>
+
+{% for part in parts %}
+<div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+    <h3>{{ part.name }}</h3>
+    <p>Цена: {{ part.price }} руб.</p>
+    <p>Тип: {{ part.part_type }}</p>
+    <p>На складе: {{ part.quantity }} шт.</p>
+    
+    <a href="{% url 'part-edit' part.pk %}">Редактировать</a> |
+    <a href="{% url 'part-delete' part.pk %}">Удалить</a>
+</div>
+{% empty %}
+<p>Запчасти не найдены.</p>
+{% endfor %}
+
+<!-- Пагинация -->
+{% if is_paginated %}
+<div>
+    {% if page_obj.has_previous %}
+    <a href="?page=1&{{ request.GET.urlencode }}">Первая</a>
+    <a href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">Назад</a>
+    {% endif %}
+    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">Вперёд</a>
+    <a href="?page={{ page_obj.paginator.num_pages }}&{{ request.GET.urlencode }}">Последняя</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

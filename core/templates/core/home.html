@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Главная — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Автосервис «Профи»: ремонт, диагностика и обслуживание автомобилей. Каталог услуг, новости, партнёры.{% endblock %}
+{% block meta_keywords %}автосервис, ремонт авто, диагностика, Минск, запчасти, ТО{% endblock %}
+
+{% block content %}
+
+    <section class="company-logo" aria-labelledby="company-logo-title">
+        <img src="{% static 'img/logo.png' %}" alt="Логотип компании «Автосервис Профи»" width="400" height="100">
+        <h1 id="company-logo-title">Автосервис «Профи»</h1>
+    </section>
+
+    <section class="banner" aria-labelledby="banner-title">
+        <h2 id="banner-title">Реклама</h2>
+        <figure>
+            <picture>
+                <source media="(max-width: 800px)" srcset="{% static 'img/banner2.png' %}">
+                <img src="{% static 'img/banner1.png' %}"
+                    alt="Реклама автосервиса «Профи»"
+                    width="1200" height="300">
+            </picture>
+        </figure>
+    </section>
+
+    <section aria-labelledby="audio-title">
+        <h2 id="audio-title">Аудиореклама</h2>
+        <p>Послушайте нашу короткую аудиорекламу:</p>
+        <audio controls preload="none">
+            <source src="{% static 'audio/promo.mp3' %}" type="audio/mpeg">
+            Ваш браузер не поддерживает воспроизведение аудио.
+        </audio>
+    </section>
+
+    <section class="catalog" aria-labelledby="services-title">
+        <h2 id="services-title">Каталог услуг</h2>
+        {% if services %}
+            <ul class="service-grid">
+                {% for service in services %}
+                    <li>
+                        <a href="{% url 'service-detail' service.pk %}">
+                            <strong>{{ service.name }}</strong>
+                        </a>
+                        <span> — {{ service.price }} руб.</span>
+                        <small>({{ service.service_type.name }})</small>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p><a href="{% url 'service-list' %}">Все услуги →</a></p>
+        {% else %}
+            <p>Услуги пока не добавлены.</p>
+        {% endif %}
+    </section>
+
+    <section class="last-article" aria-labelledby="latest-article-title">
+        <h2 id="latest-article-title">Последняя опубликованная статья</h2>
+        {% if latest_article %}
+            <article>
+                <h3>{{ latest_article.title }}</h3>
+                <p>{{ latest_article.summary }}</p>
+                <p>
+                    <small>Опубликовано:
+                        <time datetime="{{ latest_article.published|date:'c' }}">
+                            {{ latest_article.published|date:"d/m/Y H:i" }}
+                        </time>
+                    </small>
+                </p>
+                <a href="{% url 'article-detail' latest_article.pk %}">Читать далее →</a>
+            </article>
+        {% else %}
+            <p>Пока нет опубликованных статей.</p>
+        {% endif %}
+    </section>
+
+<section class="partners" aria-labelledby="partners-title">
+    <h2 id="partners-title">Наши партнёры</h2>
+    {% if partners %}
+        <ul class="partners-list">
+            {% for partner in partners %}
+                <li>
+                    <a href="{{ partner.website }}" target="_blank" rel="noopener noreferrer" class="partner-link">
+                        {% if partner.logo %}
+                            <img src="{{ partner.logo.url }}" alt="Логотип {{ partner.name }}" class="partner-logo">
+                        {% endif %}
+                        <span class="partner-name">{{ partner.name }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Партнёры ещё не добавлены.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }}{% endblock %}
+{% block meta_description %}{{ article.summary }}{% endblock %}
+{% block meta_keywords %}автосервис, новости, {{ article.title }}{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ article.title }}</h1>
+
+    <p>
+        <small>Опубликовано:
+            <time datetime="{{ article.published|date:'c' }}">
+                {{ article.published|date:"d/m/Y H:i" }}
+            </time>
+        </small>
+    </p>
+
+    {% if article.image %}
+        <figure>
+            <img src="{{ article.image.url }}" alt="{{ article.title }}" width="800">
+            <figcaption>{{ article.title }}</figcaption>
+        </figure>
+    {% endif %}
+
+    <p><strong>{{ article.summary }}</strong></p>
+
+    <div>{{ article.content|linebreaks }}</div>
+    <blockquote>
+        <p>
+            <q cite="https://profi-auto.by/news/quote-source/">
+                Регулярное техническое обслуживание продлевает жизнь автомобиля
+                в среднем на 30 %.
+            </q>
+        </p>
+        <footer>
+            — <cite>Журнал «За рулём», 2024</cite>
+        </footer>
+    </blockquote>
+</article>
+
+<p><a href="{% url 'article-list' %}">← Все новости</a></p>
+{% endblock %}

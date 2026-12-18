@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Словарь терминов — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Часто задаваемые вопросы и термины об автосервисе, ремонте и обслуживании автомобилей.{% endblock %}
+
+{% block content %}
+<h1>Словарь терминов и понятий</h1>
+
+<p>Ниже собраны <abbr title="Frequently Asked Questions — часто задаваемые вопросы">FAQ</abbr> по работе автосервиса. Нажмите на вопрос, чтобы раскрыть ответ.</p>
+
+{% if entries %}
+    {% for entry in entries %}
+        <details class="faq-item">
+            <summary><dfn>{{ entry.question }}</dfn></summary>
+            <p>{{ entry.answer }}</p>
+            <p>
+                <small>Добавлено:
+                    <time datetime="{{ entry.added_at|date:'c' }}">
+                        {{ entry.added_at|date:"d/m/Y" }}
+                    </time>
+                </small>
+            </p>
+        </details>
+    {% endfor %}
+{% else %}
+    <p>Словарь пока не заполнен.</p>
+{% endif %}
+
+<hr>
+<section aria-labelledby="example-title">
+    <h2 id="example-title">Пример из практики: чтение кода ошибки</h2>
+
+    <p>
+        Диагностический сканер подключается к разъёму
+        <abbr title="On-Board Diagnostics II — бортовая диагностика">OBD-II</abbr>
+        и возвращает коды вида <samp>P0301</samp>.
+    </p>
+
+    <p>Пример кода на Python:</p>
+
+    <pre><code>var <var>code</var> = scanner.readError();
+if (<var>code</var> === "P0301") {
+    <kbd>console.log</kbd>("Пропуск зажигания в цилиндре 1");
+}</code></pre>
+
+    <p>
+        Здесь <var>code</var> — переменная с кодом ошибки, а <kbd>console.log</kbd> —
+        команда для вывода сообщения. <samp>P0301</samp> означает
+        «пропуск зажигания в первом цилиндре».
+    </p>
+
+    <p>
+        Давление в топливной рампе при этом должно быть
+        3.5 × 10<sup>5</sup> Па, а содержание CO<sub>2</sub> в выхлопе — не более 0.15 %.
+    </p>
+</section>
+{% endblock %}

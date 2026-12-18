@@ -1,0 +1,199 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}О компании — Автосервис «Профи»{% endblock %}
+{% block meta_description %}История, реквизиты и информация о компании «Автосервис Профи».{% endblock %}
+
+{% block content %}
+<h1 id="top">О компании</h1>
+
+<p class="company-motto">
+    Мы чиним машины, чиним и сердца —<br>
+    Каждому клиенту рады без конца.<br>
+    Профи-мастера в бригаде —<br>
+    Едем с вами <wbr>по дороге без забот.
+</p>
+
+<nav aria-label="Оглавление страницы">
+    <h2>Содержание</h2>
+    <ul>
+        <li><a href="#about">Общая информация</a></li>
+        <li><a href="#video">Видео о компании</a></li>
+        <li><a href="#history">История по годам</a></li>
+        <li><a href="#requisites">Реквизиты</a></li>
+        <li><a href="#certificate">Сертификат</a></li>
+    </ul>
+</nav>
+
+<hr>
+
+<section id="about" aria-labelledby="about-title">
+    <h2 id="about-title">Общая информация</h2>
+
+    <div itemscope itemtype="https://schema.org/AutoRepair">
+
+        <figure>
+            <img src="{% static 'img/logo.png' %}" alt="Логотип компании «Автосервис Профи»"
+                 width="200" height="200"
+                 title="Логотип автосервиса «Профи»"
+                 itemprop="logo">
+            <figcaption>Логотип компании</figcaption>
+        </figure>
+
+        <h3 itemprop="name">Автосервис «Профи»</h3>
+
+        {% if info %}
+            <p itemprop="description">{{ info.text|linebreaks }}</p>
+
+            <address itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+                <span itemprop="addressLocality">Минск</span>,
+                <span itemprop="streetAddress">ул. Автомобильная, д. 15</span>
+            </address>
+
+            <p>
+                Телефон:
+                <span itemprop="telephone">
+                    <a href="tel:+375291234567">+375 (29) 123-45-67</a>
+                </span>
+            </p>
+            <p>
+                Email:
+                <span itemprop="email">
+                    <a href="mailto:info@profi-auto.by">info@profi-auto.by</a>
+                </span>
+            </p>
+
+            {% if info.quote %}
+                <blockquote cite="https://profi-auto.by/about/">
+                    {{ info.quote }}
+                    <footer>— <cite>Директор компании</cite></footer>
+                </blockquote>
+            {% endif %}
+        {% else %}
+            <p>Информация о компании пока не заполнена.</p>
+               {% endif %}
+
+    </div>
+
+    <p>
+        <strong>Примечание мастера:</strong>
+        <span data-tool="scanner" data-version="3.2"
+              contenteditable="true"
+              spellcheck="true"
+              tabindex="0"
+              accesskey="s"
+              title="Кликните, чтобы отредактировать заметку">
+            Проверить свечи и катушку зажигания при следующем ТО.
+        </span>
+    </p>
+
+    <p class="translated" lang="en" dir="ltr" translate="no">
+        This text is in English and should not be translated.
+    </p>
+
+    <p hidden>
+        Скрытый блок — показывается только при отладке или на защите.
+    </p>
+
+</section>
+
+<hr>
+
+<section id="video" aria-labelledby="video-title">
+    <h2 id="video-title">Видео о компании</h2>
+
+    {% if info.video_url %}
+        <video width="640" height="360" controls preload="metadata">
+            <source src="{{ info.video_url }}" type="video/mp4">
+            Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+    {% else %}
+        <video width="640" height="360" controls preload="metadata"
+               poster="{% static 'img/banner1.jpg' %}">
+            <source src="{% static 'video/promo.mp4' %}" type="video/mp4">
+            Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+    {% endif %}
+
+    <p><small>Рекламный ролик автосервиса «Профи».</small></p>
+</section>
+
+<hr>
+
+<section id="history" aria-labelledby="history-title">
+    <h2 id="history-title">История по годам</h2>
+
+    {% if history %}
+        <table>
+            <caption>Ключевые события в истории компании</caption>
+            <thead>
+                <tr>
+                    <th id="h-year" scope="col" rowspan="2">Год</th>
+                    <th id="h-title" scope="col" colspan="2">Событие</th>
+                </tr>
+                <tr>
+                    <th id="h-name" scope="col">Название</th>
+                    <th id="h-desc" scope="col">Описание</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr>
+                    <td headers="h-year">
+                        <time datetime="{{ h.year }}">{{ h.year }}</time>
+                    </td>
+                    <td headers="h-title h-name">{{ h.title }}</td>
+                    <td headers="h-title h-desc">{{ h.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>История пока не заполнена.</p>
+    {% endif %}
+</section>
+
+<hr>
+
+<section id="requisites" aria-labelledby="requisites-title">
+    <h2 id="requisites-title">Реквизиты</h2>
+
+    {% if requisites %}
+        <table>
+            <caption>Реквизиты <abbr title="Общество с ограниченной ответственностью">ООО</abbr> «Автосервис Профи»</caption>
+            <tbody>
+                {% for r in requisites %}
+                <tr>
+                    <th scope="row">{{ r.key }}</th>
+                    <td>{{ r.value }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <p>
+            <a href="{% url 'privacy-policy' %}"
+               title="Открыть политику конфиденциальности"
+               download>
+                Скачать карточку предприятия
+            </a>
+        </p>
+    {% else %}
+        <p>Реквизиты пока не заполнены.</p>
+    {% endif %}
+</section>
+
+<hr>
+
+<section id="certificate" aria-labelledby="certificate-title">
+    <h2 id="certificate-title">Сертификат</h2>
+
+    {% if info.certificate %}
+        <pre>{{ info.certificate }}</pre>
+    {% else %}
+        <p>Сертификат пока не добавлен.</p>
+    {% endif %}
+</section>
+
+<p><a href="#top">↑ Наверх</a></p>
+{% endblock %}

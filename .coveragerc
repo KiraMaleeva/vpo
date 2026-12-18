@@ -1,0 +1,17 @@
+[run]
+source = core
+branch = True
+omit =
+    */migrations/*
+    core/tests.py
+    core/apps.py
+    manage.py
+    mysite/*
+    tests/*
+    conftest.py
+
+[report]
+precision = 1
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

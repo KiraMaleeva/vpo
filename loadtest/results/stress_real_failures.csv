@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/login/ (POST),CatchResponseError('Вход не выполнен: 200'),40,2026-12-06T20:36:45Z,2026-12-06T20:46:16Z

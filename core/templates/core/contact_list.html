@@ -1,0 +1,119 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Контакты — Автосервис «Профи»{% endblock %}
+{% block meta_description %}Контакты автосервиса «Профи»: руководство, мастера, телефон, email, адрес.{% endblock %}
+
+{% block content %}
+<h1>Контакты</h1>
+
+<section aria-labelledby="company-contacts">
+    <h2 id="company-contacts">Как с нами связаться</h2>
+
+    <address>
+        <dl>
+            <dt>Адрес</dt>
+            <dd>220089, г. Минск, ул. Автомобильная, д. 15</dd>
+
+            <dt>Телефон</dt>
+            <dd><a href="tel:+375291234567">+375 (29) 123-45-67</a></dd>
+
+            <dt>Email</dt>
+            <dd><a href="mailto:info@profi-auto.by">info@profi-auto.by</a></dd>
+
+            <dt>Режим работы</dt>
+            <dd>
+                Пн–Пт: <time>9:00</time>–<time>20:00</time>,
+                Сб: <time>10:00</time>–<time>17:00</time>,
+                Вс: выходной
+            </dd>
+        </dl>
+    </address>
+</section>
+
+<hr>
+
+<section aria-labelledby="map-title">
+    <h2 id="map-title">Мы на карте</h2>
+    <iframe
+        src="https://www.openstreetmap.org/export/embed.html?bbox=27.5%2C53.85%2C27.65%2C53.95&layer=mapnik"
+        width="100%" height="350"
+        title="Карта: офис автосервиса «Профи» в Минске"
+        loading="lazy">
+    </iframe>
+</section>
+
+<hr>
+
+<section aria-labelledby="management-title">
+    <h2 id="management-title">Руководство</h2>
+
+    {% for contact in contacts %}
+        <article class="employee-card">
+            <figure>
+                {% if contact.photo %}
+                    <img src="{{ contact.photo.url }}"
+                         alt="Фото: {{ contact.name }}, {{ contact.role }}"
+                         width="150" height="150">
+                {% else %}
+                    <div class="photo-placeholder" aria-hidden="true">👤</div>
+                {% endif %}
+                <figcaption>
+                    <strong>{{ contact.name }}</strong><br>
+                    <em>{{ contact.role }}</em>
+                </figcaption>
+            </figure>
+
+            <address>
+                <abbr title="Телефон">Тел.:</abbr>
+                <a href="tel:{{ contact.phone }}">{{ contact.phone }}</a><br>
+                <abbr title="Электронная почта">Email:</abbr>
+                <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+            </address>
+        </article>
+    {% empty %}
+        <p>Нет контактов руководства.</p>
+    {% endfor %}
+</section>
+
+<hr>
+
+<section aria-labelledby="masters-title">
+    <h2 id="masters-title">Наши мастера</h2>
+
+    {% for master in masters %}
+        <article class="employee-card">
+            <figure>
+                {% if master.photo %}
+                    <img src="{{ master.photo.url }}"
+                         alt="Фото: {{ master.user.get_full_name|default:master.user.username }}"
+                         width="150" height="150">
+                {% else %}
+                    <div class="photo-placeholder master-placeholder" aria-hidden="true">🔧</div>
+                {% endif %}
+                <figcaption>
+                    <strong>{{ master.user.get_full_name|default:master.user.username }}</strong><br>
+                    <em>
+                        {% for spec in master.specializations.all %}
+                            {{ spec.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    </em>
+                </figcaption>
+            </figure>
+
+            <address>
+                <abbr title="Телефон">Тел.:</abbr>
+                <a href="tel:{{ master.phone }}">{{ master.phone }}</a><br>
+                <abbr title="Электронная почта">Email:</abbr>
+                {% if master.user.email %}
+                    <a href="mailto:{{ master.user.email }}">{{ master.user.email }}</a>
+                {% else %}
+                    <em>не указан</em>
+                {% endif %}
+            </address>
+        </article>
+    {% empty %}
+        <p>Нет мастеров в списке.</p>
+    {% endfor %}
+</section>
+{% endblock %}

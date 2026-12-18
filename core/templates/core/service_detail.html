@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ object.name }}{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ object.name }}</h1>
+
+    <p><strong>Цена:</strong> {{ object.price }} руб.</p>
+    <p><strong>Категория:</strong> {{ object.service_type }}</p>
+
+    <form method="post" action="{% url 'cart-add' object.pk %}">
+        {% csrf_token %}
+        <button type="submit">Добавить в корзину</button>
+    </form>
+</article>
+
+<p><a href="{% url 'service-list' %}">← Назад к списку</a></p>
+
+{% if user.is_authenticated %}
+<p>
+    <a href="{% url 'service-edit' object.pk %}">Редактировать</a> |
+    <a href="{% url 'service-delete' object.pk %}">Удалить</a>
+</p>
+{% endif %}
+{% endblock %}

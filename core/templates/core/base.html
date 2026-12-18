@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="{% block meta_description %}Автосервис «Профи» — ремонт и обслуживание автомобилей в Минске. Запчасти, мастера, онлайн-запись.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}автосервис, ремонт авто, Минск, запчасти, ТО, диагностика{% endblock %}">
+    <meta name="author" content="Автосервис «Профи»">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:title" content="{% block og_title %}Автосервис «Профи»{% endblock %}">
+    <meta property="og:description" content="Ремонт и обслуживание автомобилей в Минске">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{% static 'img/logo.png' %}">
+
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}">
+
+    <title>{% block title %}Автосервис «Профи»{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <header class="site-header">
+        <a href="{% url 'home' %}" class="logo-link">
+            <span>Автосервис «Профи»</span>
+        </a>
+
+        <nav aria-label="Основная навигация">
+            <ul class="main-nav">
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li><a href="{% url 'service-list' %}">Услуги</a></li>
+                <li><a href="{% url 'part-list' %}">Запчасти</a></li>
+                <li><a href="{% url 'article-list' %}">Новости</a></li>
+                <li><a href="{% url 'glossary-list' %}">Словарь</a></li>
+                <li><a href="{% url 'contact-list' %}">Контакты</a></li>
+                <li><a href="{% url 'review-list' %}">Отзывы</a></li>
+                <li><a href="{% url 'vacancy-list' %}">Вакансии</a></li>
+                <li><a href="{% url 'promocode-list' %}">Промокоды</a></li>
+                <li><a href="{% url 'company-info' %}">О компании</a></li>
+                <li><a href="{% url 'privacy-policy' %}">Политика</a></li>
+            </ul>
+        </nav>
+
+        <div class="auth-block">
+            {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'admin:index' %}">Админка</a>
+                    <a href="{% url 'order-list' %}">Все заказы</a>
+                    <a href="{% url 'stats' %}">Статистика</a>
+                {% elif user.master %}
+                    <a href="{% url 'master-dashboard' %}">Мой кабинет</a>
+                    <a href="{% url 'order-list' %}">Мои заказы</a>
+                {% elif user.client %}
+                    <a href="{% url 'client-dashboard' %}">Личный кабинет</a>
+                    <a href="{% url 'order-add' %}">Заказать услугу</a>
+                {% endif %}
+                <a href="{% url 'cart-detail' %}" class="cart-link">🛒 Корзина</a>
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit">Выйти ({{ user.username }})</button>
+                </form>
+            {% else %}
+                <a href="{% url 'cart-detail' %}" class="cart-link">🛒 Корзина</a>
+                <a href="{% url 'register' %}">Регистрация</a>
+                <a href="{% url 'login' %}">Войти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <hr>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="layout">
+        <aside class="sidebar" aria-label="Боковая навигация">
+            <h2>Разделы</h2>
+            <nav>
+                <ul>
+                    <li><a href="{% url 'service-list' %}">Все услуги</a></li>
+                    <li><a href="{% url 'part-list' %}">Запчасти</a></li>
+                    <li><a href="{% url 'article-list' %}">Новости</a></li>
+                    <li><a href="{% url 'glossary-list' %}">Словарь терминов</a></li>
+                    <li><a href="{% url 'review-list' %}">Отзывы</a></li>
+                    <li><a href="{% url 'vacancy-list' %}">Вакансии</a></li>
+                    <li><a href="{% url 'promocode-list' %}">Промокоды</a></li>
+                    <li><a href="{% url 'contact-list' %}">Контакты</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <hr>
+        <div class="footer-cols">
+            <section>
+                <h3>Автосервис «Профи»</h3>
+                <address>
+                    г. Минск, ул. Автомобильная, 15<br>
+                    Телефон: <a href="tel:+375291234567">+375 (29) 123-45-67</a><br>
+                    Email: <a href="mailto:info@profi-auto.by">info@profi-auto.by</a>
+                </address>
+            </section>
+            <section>
+                <h3>Информация</h3>
+                <ul>
+                    <li><a href="{% url 'company-info' %}">О компании</a></li>
+                    <li><a href="{% url 'privacy-policy' %}">Политика конфиденциальности</a></li>
+                    <li><a href="{% url 'vacancy-list' %}">Вакансии</a></li>
+                </ul>
+            </section>
+            <section>
+                <h3>Мы в сети</h3>
+                <ul>
+                    <li><a href="https://vk.com" target="_blank" rel="noopener">ВКонтакте</a></li>
+                    <li><a href="https://t.me" target="_blank" rel="noopener">Telegram</a></li>
+                </ul>
+            </section>
+        </div>
+        <p class="copyright">&copy; {% now "Y" %} Автосервис «Профи». Все права защищены.</p>
+        <p><a href="#top">↑ Наверх</a></p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

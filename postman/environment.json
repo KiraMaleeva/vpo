@@ -1,0 +1,51 @@
+{
+  "name": "Профи — локальный",
+  "_postman_variable_scope": "environment",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "enabled": true
+    },
+    {
+      "key": "client_user",
+      "value": "client1",
+      "enabled": true
+    },
+    {
+      "key": "client_password",
+      "value": "CHANGE_ME",
+      "enabled": true
+    },
+    {
+      "key": "admin_user",
+      "value": "admin",
+      "enabled": true
+    },
+    {
+      "key": "admin_password",
+      "value": "CHANGE_ME",
+      "enabled": true
+    },
+    {
+      "key": "service_id",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "master_id",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "service_type_id",
+      "value": "1",
+      "enabled": true
+    },
+    {
+      "key": "foreign_item_id",
+      "value": "999999",
+      "enabled": true
+    }
+  ]
+}

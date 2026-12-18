@@ -1,0 +1,1636 @@
+{
+  "info": {
+    "name": "Автосервис «Профи» — HTTP-тесты",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Запускать по порядку (Runner / newman): папки связаны общей сессией и csrftoken."
+  },
+  "item": [
+    {
+      "name": "01 Аутентификация",
+      "item": [
+        {
+          "name": "GET форма входа (получение csrftoken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('Есть cookie csrftoken', () => pm.expect(pm.cookies.get('csrftoken')).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST вход с неверным паролем (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');",
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Вход не выполнен: нет редиректа', () => pm.expect(pm.response.headers.has('Location')).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{client_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong-password"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrftoken}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST вход клиента (позитив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');",
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/'));",
+                  "pm.test('Установлена cookie sessionid', () => pm.expect(pm.cookies.has('sessionid')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{client_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{client_password}}"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrftoken}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Каталог (публичные страницы)",
+      "item": [
+        {
+          "name": "GET /services/ — список",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('Время ответа < 2000 мс', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /services/?q= — поиск",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/?q=a/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "a"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /services/{id}/ — карточка",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/{{service_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "{{service_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET несуществующая услуга (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/9999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "9999999",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET несуществующая ручка (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/no-such-endpoint/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "no-such-endpoint",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET фильтр цены с нечисловым значением (дефект D-06)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('В теле нет «Traceback»', () => pm.expect(pm.response.text()).to.not.include('Traceback'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/?min_price=abc/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "min_price",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Корзина и оформление",
+      "item": [
+        {
+          "name": "POST добавить услугу в корзину",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /cart/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/cart/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/add/{{service_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "add",
+                "{{service_id}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET корзина",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cart/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST добавить несуществующую услугу (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/add/9999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "add",
+                "9999999",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST добавить без CSRF-токена (негатив, защита)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cart/add/{{service_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "add",
+                "{{service_id}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET страница оформления",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/checkout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "checkout",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST оформить корзину",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/checkout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "checkout",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET оформление пустой корзины (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /cart/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/cart/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/checkout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "checkout",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Заказы и кабинет клиента",
+      "item": [
+        {
+          "name": "GET форма заказа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "add",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST создать заказ (позитив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /orders/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/orders/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "add",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "master",
+                  "value": "{{master_id}}"
+                },
+                {
+                  "key": "services",
+                  "value": "{{service_id}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST создать заказ без услуг (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Форма вернулась с ошибкой, редиректа нет', () => pm.expect(pm.response.headers.has('Location')).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                "add",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "master",
+                  "value": "{{master_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET список заказов",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET кабинет клиента",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/client/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "client",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST отзыв (позитив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /reviews/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/reviews/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "rating",
+                  "value": "5"
+                },
+                {
+                  "key": "text",
+                  "value": "Postman: отличный сервис"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST отзыв с оценкой 0 (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reviews",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "rating",
+                  "value": "0"
+                },
+                {
+                  "key": "text",
+                  "value": "Postman"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Права доступа клиента (негатив)",
+      "item": [
+        {
+          "name": "GET кабинет мастера под клиентом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/master/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "master",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET статистика под клиентом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stats/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stats",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET форма услуги под клиентом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "add",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET склад под клиентом",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/parts/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "parts",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "IDOR: удалить чужую позицию корзины",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/remove/{{foreign_item_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cart",
+                "remove",
+                "{{foreign_item_id}}",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST выход клиента",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');",
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrftoken}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Администратор",
+      "item": [
+        {
+          "name": "GET форма входа (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST вход администратора",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');",
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/'));",
+                  "pm.test('Установлена cookie sessionid', () => pm.expect(pm.cookies.has('sessionid')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}"
+                },
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrftoken}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET склад запчастей",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/parts/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "parts",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET статистика (внешние API, до ~10 с)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Content-Type text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('Время ответа < 15000 мс', () => pm.expect(pm.response.responseTime).to.be.below(15000));",
+                  "pm.test('В теле нет «Traceback»', () => pm.expect(pm.response.text()).to.not.include('Traceback'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stats/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stats",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST создать услугу (позитив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /services/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/services/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/services/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "add",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Postman услуга"
+                },
+                {
+                  "key": "price",
+                  "value": "99.90"
+                },
+                {
+                  "key": "service_type",
+                  "value": "{{service_type_id}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "POST создать услугу с ценой 0 (негатив)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/services/add/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                "add",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Postman"
+                },
+                {
+                  "key": "price",
+                  "value": "0"
+                },
+                {
+                  "key": "service_type",
+                  "value": "{{service_type_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST выход администратора",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('csrftoken', pm.cookies.get('csrftoken') || '');",
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Referer",
+                "value": "{{base_url}}/"
+              },
+              {
+                "key": "X-CSRFToken",
+                "value": "{{csrftoken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrftoken}}"
+                }
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Анонимный пользователь и безопасность",
+      "item": [
+        {
+          "name": "GET заказы без входа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET кабинет клиента без входа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/client/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard",
+                "client",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET статистика без входа",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 302', () => pm.response.to.have.status(302));",
+                  "pm.test('Location содержит /accounts/login/', () => pm.expect(pm.response.headers.get('Location') || '').to.include('/accounts/login/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/stats/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "stats",
+                ""
+              ]
+            }
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "GET 404 не раскрывает внутренности",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Код ответа 404', () => pm.response.to.have.status(404));",
+                  "pm.test('В теле нет «Traceback»', () => pm.expect(pm.response.text()).to.not.include('Traceback'));",
+                  "pm.test('В теле нет «settings.py»', () => pm.expect(pm.response.text()).to.not.include('settings.py'));",
+                  "pm.test('В теле нет «SELECT »', () => pm.expect(pm.response.text()).to.not.include('SELECT '));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/no-such-endpoint/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "no-such-endpoint",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET ошибка не раскрывает стек и SQL (дефект D-10 при DEBUG=True)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('В теле нет «Traceback»', () => pm.expect(pm.response.text()).to.not.include('Traceback'));",
+                  "pm.test('В теле нет «Exception Value»', () => pm.expect(pm.response.text()).to.not.include('Exception Value'));",
+                  "pm.test('В теле нет «.py, line»', () => pm.expect(pm.response.text()).to.not.include('.py, line'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/services/?type=abc/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "services",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "csrftoken",
+      "value": ""
+    }
+  ]
+}
